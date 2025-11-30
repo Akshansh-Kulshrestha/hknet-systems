@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SearchEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hknet-system</a> &gt; <a href="index.source.html" class="el_package">com.hknet</a> &gt; <span class="el_source">SearchEngine.java</span></div><h1>SearchEngine.java</h1><pre class="source lang-java linenums">// File: src/main/java/com/hknet/SearchEngine.java
+// Component responsible for searching documents in the knowledge base
+
+package com.hknet;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * SearchEngine Class
+ * Provides search functionality for the knowledge base
+ * Searches documents by keyword and project name
+ * 
+ * OCL Constraints:
+ * context SearchEngine::search()
+ * pre: knowledgeBase != null
+ * pre: keyword != null and keyword.length() &gt;= 3
+ * pre: employee.isLoggedIn() == true
+ * post: searchResults-&gt;notEmpty() or searchResults-&gt;isEmpty()
+ */
+public class SearchEngine {
+    private KnowledgeBase knowledgeBase;
+    private List&lt;Document&gt; lastSearchResults;
+    
+    /**
+     * Constructor for SearchEngine
+     * @param knowledgeBase The knowledge base to search
+     */
+<span class="fc" id="L29">    public SearchEngine(KnowledgeBase knowledgeBase) {</span>
+<span class="fc" id="L30">        this.knowledgeBase = knowledgeBase;</span>
+<span class="fc" id="L31">        this.lastSearchResults = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L32">    }</span>
+    
+    /**
+     * Search documents by keyword
+     * OCL: pre-conditions must be satisfied before calling
+     * @param keyword Search keyword (minimum 3 characters)
+     * @param employee Employee performing search (must be logged in)
+     * @return List of matching documents
+     * @throws IllegalArgumentException if preconditions not met
+     */
+    public List&lt;Document&gt; searchByKeyword(String keyword, Employee employee) 
+            throws IllegalArgumentException {
+        
+        // OCL pre-condition 1: knowledgeBase validation
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (knowledgeBase == null) {</span>
+<span class="nc" id="L47">            throw new IllegalArgumentException(&quot;Knowledge base is not initialized&quot;);</span>
+        }
+        
+        // OCL pre-condition 2: keyword validation
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">        if (keyword == null || keyword.trim().length() &lt; 3) {</span>
+<span class="fc" id="L52">            throw new IllegalArgumentException(&quot;Search keyword must be at least 3 characters&quot;);</span>
+        }
+        
+        // OCL pre-condition 3: employee validation
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (employee == null) {</span>
+<span class="fc" id="L57">            throw new IllegalArgumentException(&quot;Employee cannot be null&quot;);</span>
+        }
+        
+<span class="fc" id="L60">        employee.validateSearchPermission(keyword);</span>
+        
+<span class="fc" id="L62">        lastSearchResults.clear();</span>
+<span class="fc" id="L63">        String lowerKeyword = keyword.toLowerCase();</span>
+        
+        // Search in document titles and content
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (Document doc : knowledgeBase.getAllDocuments()) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (doc.getTitle().toLowerCase().contains(lowerKeyword) ||</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                doc.getContent().toLowerCase().contains(lowerKeyword) ||</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">                doc.getProjectName().toLowerCase().contains(lowerKeyword)) {</span>
+<span class="fc" id="L70">                lastSearchResults.add(doc);</span>
+            }
+<span class="fc" id="L72">        }</span>
+        
+<span class="fc" id="L74">        System.out.println(&quot;Search for '&quot; + keyword + &quot;' returned &quot; + </span>
+<span class="fc" id="L75">                          lastSearchResults.size() + &quot; results&quot;);</span>
+        
+<span class="fc" id="L77">        return new ArrayList&lt;&gt;(lastSearchResults);</span>
+    }
+    
+    /**
+     * Search documents by project name
+     * @param projectName Project name to search
+     * @param employee Employee performing search
+     * @return List of documents for the project
+     * @throws IllegalArgumentException if employee not logged in
+     */
+    public List&lt;Document&gt; searchByProject(String projectName, Employee employee)
+            throws IllegalArgumentException {
+        
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (!employee.isLoggedIn()) {</span>
+<span class="nc" id="L91">            throw new IllegalArgumentException(&quot;Employee must be logged in to search&quot;);</span>
+        }
+        
+<span class="fc" id="L94">        lastSearchResults = knowledgeBase.getDocumentsByProject(projectName);</span>
+<span class="fc" id="L95">        return new ArrayList&lt;&gt;(lastSearchResults);</span>
+    }
+    
+    /**
+     * Get last search results
+     * @return List of documents from last search
+     */
+    public List&lt;Document&gt; getLastSearchResults() {
+<span class="fc" id="L103">        return new ArrayList&lt;&gt;(lastSearchResults);</span>
+    }
+    
+    /**
+     * Get count of last search results
+     * @return Number of documents in last search
+     */
+    public int getLastSearchResultCount() {
+<span class="fc" id="L111">        return lastSearchResults.size();</span>
+    }
+    
+    /**
+     * Clear search results
+     */
+    public void clearSearchResults() {
+<span class="fc" id="L118">        lastSearchResults.clear();</span>
+<span class="fc" id="L119">    }</span>
+    
+    @Override
+    public String toString() {
+<span class="nc" id="L123">        return &quot;SearchEngine{&quot; +</span>
+<span class="nc" id="L124">                &quot;documentsInBase=&quot; + knowledgeBase.getTotalDocuments() +</span>
+<span class="nc" id="L125">                &quot;, lastSearchResults=&quot; + lastSearchResults.size() +</span>
+                '}';
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

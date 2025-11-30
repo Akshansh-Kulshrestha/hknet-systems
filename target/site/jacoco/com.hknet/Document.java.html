@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Document.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hknet-system</a> &gt; <a href="index.source.html" class="el_package">com.hknet</a> &gt; <span class="el_source">Document.java</span></div><h1>Document.java</h1><pre class="source lang-java linenums">// File: src/main/java/com/hknet/Document.java
+// Domain class representing a document in the knowledge base
+
+package com.hknet;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Document Class
+ * Represents a project document in the hk.net knowledge management system
+ * 
+ * OCL Constraints:
+ * context Document::validate()
+ * inv: title.length() &gt; 0
+ * inv: content.length() &gt; 0
+ * inv: documentId &gt; 0
+ * pre: title != null and title.length() &gt; 0
+ * post: document is valid
+ */
+public class Document {
+    private int documentId;
+    private String title;
+    private String content;
+    private String projectName;
+    private String author;
+    private LocalDateTime createdDate;
+    private boolean isPublic;
+    private boolean isConfidential;
+    private String restrictedDepartment;
+    private List&lt;Integer&gt; restrictedEmployeeIds;
+    // Archival fields
+    private boolean isArchived;
+    private LocalDateTime archivedDate;
+    private int archivedBy; // employeeId
+    private String archiveReason;
+    private LocalDateTime restoredDate;
+    private int restoredBy; // employeeId
+    private List&lt;ArchiveRecord&gt; archiveHistory;
+
+
+<span class="fc" id="L44">    public enum AccessLevel {</span>
+<span class="fc" id="L45">    PUBLIC,      // Anyone can access</span>
+<span class="fc" id="L46">    INTERNAL,    // Logged-in employees only</span>
+<span class="fc" id="L47">    CONFIDENTIAL, // Department restricted</span>
+<span class="fc" id="L48">    RESTRICTED   // Specific users only</span>
+}
+
+    private AccessLevel accessLevel;
+    /**
+     * Constructor for Document
+     * @param documentId Unique document identifier
+     * @param title Document title (must not be empty)
+     * @param content Document content (must not be empty)
+     * @param projectName Associated project name
+     * @param author Document author
+     */
+    public Document(int documentId, String title, String content, 
+<span class="fc" id="L61">                    String projectName, String author, AccessLevel accessLevel) {</span>
+<span class="fc" id="L62">        this.documentId = documentId;</span>
+<span class="fc" id="L63">        this.title = title;</span>
+<span class="fc" id="L64">        this.content = content;</span>
+<span class="fc" id="L65">        this.projectName = projectName;</span>
+<span class="fc" id="L66">        this.author = author;</span>
+<span class="fc" id="L67">        this.createdDate = LocalDateTime.now();</span>
+<span class="fc" id="L68">        this.accessLevel = accessLevel;</span>
+<span class="fc" id="L69">        this.restrictedEmployeeIds = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L70">        this.isArchived = false;</span>
+<span class="fc" id="L71">        this.archiveHistory = new ArrayList&lt;&gt;();</span>
+
+
+<span class="pc bpc" id="L74" title="3 of 4 branches missed.">        switch (accessLevel) {</span>
+        case PUBLIC:
+<span class="nc" id="L76">            this.isPublic = true;</span>
+<span class="nc" id="L77">            this.isConfidential = false;</span>
+<span class="nc" id="L78">            break;</span>
+        case INTERNAL:
+<span class="fc" id="L80">            this.isPublic = false;</span>
+<span class="fc" id="L81">            this.isConfidential = false;</span>
+<span class="fc" id="L82">            break;</span>
+        case CONFIDENTIAL:
+        case RESTRICTED:
+<span class="nc" id="L85">            this.isPublic = false;</span>
+<span class="nc" id="L86">            this.isConfidential = true;</span>
+            break;
+    }
+
+<span class="fc" id="L90">    }</span>
+    
+    /**
+     * Validate document according to OCL constraints
+     * @throws IllegalArgumentException if document is invalid
+     */
+    public void validate() throws IllegalArgumentException {
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">        if (title == null || title.trim().isEmpty()) {</span>
+<span class="fc" id="L98">            throw new IllegalArgumentException(&quot;Document title cannot be empty&quot;);</span>
+        }
+<span class="pc bpc" id="L100" title="1 of 4 branches missed.">        if (content == null || content.trim().isEmpty()) {</span>
+<span class="fc" id="L101">            throw new IllegalArgumentException(&quot;Document content cannot be empty&quot;);</span>
+        }
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (documentId &lt;= 0) {</span>
+<span class="nc" id="L104">            throw new IllegalArgumentException(&quot;Document ID must be positive&quot;);</span>
+        }
+<span class="fc" id="L106">    }</span>
+    
+    // Getters and Setters
+    public int getDocumentId() {
+<span class="fc" id="L110">        return documentId;</span>
+    }
+    
+    public String getTitle() {
+<span class="fc" id="L114">        return title;</span>
+    }
+    
+    public void setTitle(String title) {
+<span class="nc" id="L118">        this.title = title;</span>
+<span class="nc" id="L119">    }</span>
+    
+    public String getContent() {
+<span class="fc" id="L122">        return content;</span>
+    }
+    
+    public void setContent(String content) {
+<span class="nc" id="L126">        this.content = content;</span>
+<span class="nc" id="L127">    }</span>
+    
+    public String getProjectName() {
+<span class="fc" id="L130">        return projectName;</span>
+    }
+    
+    public void setProjectName(String projectName) {
+<span class="nc" id="L134">        this.projectName = projectName;</span>
+<span class="nc" id="L135">    }</span>
+    
+    public String getAuthor() {
+<span class="nc" id="L138">        return author;</span>
+    }
+    
+    public void setAuthor(String author) {
+<span class="nc" id="L142">        this.author = author;</span>
+<span class="nc" id="L143">    }</span>
+    
+    public LocalDateTime getCreatedDate() {
+<span class="nc" id="L146">        return createdDate;</span>
+    }
+    
+    @Override
+    public String toString() {
+<span class="nc" id="L151">        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss&quot;);</span>
+<span class="nc" id="L152">        return &quot;Document{&quot; +</span>
+                &quot;id=&quot; + documentId +
+                &quot;, title='&quot; + title + '\'' +
+                &quot;, project='&quot; + projectName + '\'' +
+                &quot;, author='&quot; + author + '\'' +
+<span class="nc" id="L157">                &quot;, created=&quot; + createdDate.format(formatter) +</span>
+                '}';
+    }
+
+
+public boolean canEmployeeAccess(Employee employee) {
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">    if (employee == null) {</span>
+<span class="nc" id="L164">        throw new IllegalArgumentException(&quot;Employee cannot be null&quot;);</span>
+    }
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">    if (isPublic) {</span>
+<span class="nc" id="L167">        return true;</span>
+    }
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">    if (!employee.isLoggedIn()) {</span>
+<span class="nc" id="L170">        throw new IllegalArgumentException(&quot;Employee must be logged in to access non-public documents&quot;);</span>
+    }
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">    if (!employee.isActive()) {</span>
+<span class="nc" id="L173">        throw new IllegalArgumentException(&quot;Employee account is not active&quot;);</span>
+    }
+<span class="pc bpc" id="L175" title="3 of 4 branches missed.">    if (isConfidential &amp;&amp; restrictedDepartment != null &amp;&amp;</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        !employee.getDepartment().equals(restrictedDepartment)) {</span>
+<span class="nc" id="L177">        throw new IllegalArgumentException(&quot;Access denied: restricted to &quot; + restrictedDepartment);</span>
+    }
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">    if (accessLevel == AccessLevel.RESTRICTED &amp;&amp;</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        !restrictedEmployeeIds.contains(employee.getEmployeeId())) {</span>
+<span class="nc" id="L181">        throw new IllegalArgumentException(&quot;Access denied: employee not in restricted list&quot;);</span>
+    }
+<span class="fc" id="L183">    return true;</span>
+}
+
+public boolean canClientAccess(Client client) {
+<span class="nc bnc" id="L187" title="All 2 branches missed.">    if (client == null) {</span>
+<span class="nc" id="L188">        throw new IllegalArgumentException(&quot;Client cannot be null&quot;);</span>
+    }
+<span class="nc bnc" id="L190" title="All 2 branches missed.">    if (!client.isActive()) {</span>
+<span class="nc" id="L191">        throw new IllegalArgumentException(&quot;Client account is not active&quot;);</span>
+    }
+<span class="nc bnc" id="L193" title="All 2 branches missed.">    if (isConfidential) {</span>
+<span class="nc" id="L194">        throw new IllegalArgumentException(&quot;Access denied: confidential for clients&quot;);</span>
+    }
+<span class="nc bnc" id="L196" title="All 2 branches missed.">    if (!isPublic) {</span>
+<span class="nc" id="L197">        throw new IllegalArgumentException(&quot;Access denied: only public documents available to clients&quot;);</span>
+    }
+<span class="nc" id="L199">    return true;</span>
+}
+
+public void addRestrictedEmployee(int employeeId) {
+<span class="nc bnc" id="L203" title="All 2 branches missed.">    if (!restrictedEmployeeIds.contains(employeeId)) {</span>
+<span class="nc" id="L204">        restrictedEmployeeIds.add(employeeId);</span>
+    }
+<span class="nc" id="L206">}</span>
+
+public void setDepartmentRestriction(String department) {
+<span class="nc bnc" id="L209" title="All 4 branches missed.">    if (department == null || department.trim().isEmpty()) {</span>
+<span class="nc" id="L210">        throw new IllegalArgumentException(&quot;Department cannot be empty&quot;);</span>
+    }
+<span class="nc" id="L212">    this.restrictedDepartment = department;</span>
+<span class="nc" id="L213">}</span>
+
+/**
+ * Archive a document
+ * OCL Constraints:
+ * pre: employee logged in and is manager/admin
+ * pre: archiveReason &gt;= 10 chars
+ * pre: document not already archived
+ * post: isArchived = true
+ * post: archivedDate = now(), archivedBy = employee.id
+ */
+public void archiveDocument(String archiveReason, Employee employee) 
+        throws IllegalArgumentException {
+    
+    // OCL pre-condition: employee not null
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">    if (employee == null) {</span>
+<span class="nc" id="L229">        throw new IllegalArgumentException(&quot;Employee cannot be null&quot;);</span>
+    }
+    
+    // OCL pre-condition: employee logged in
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">    if (!employee.isLoggedIn()) {</span>
+<span class="nc" id="L234">        throw new IllegalArgumentException(&quot;Employee must be logged in to archive&quot;);</span>
+    }
+    
+    // OCL pre-condition: management permission
+<span class="fc bfc" id="L238" title="All 2 branches covered.">    if (!employee.getDepartment().equals(&quot;Management&quot;) &amp;&amp; </span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">        !employee.isAdmin()) {</span>
+<span class="fc" id="L240">        throw new IllegalArgumentException(</span>
+            &quot;Only Management can archive documents&quot;);
+    }
+    
+    // OCL pre-condition: valid reason
+<span class="fc bfc" id="L245" title="All 4 branches covered.">    if (archiveReason == null || archiveReason.trim().length() &lt; 10) {</span>
+<span class="fc" id="L246">        throw new IllegalArgumentException(</span>
+            &quot;Archive reason must be at least 10 characters&quot;);
+    }
+    
+    // OCL pre-condition: not already archived
+<span class="fc bfc" id="L251" title="All 2 branches covered.">    if (this.isArchived) {</span>
+<span class="fc" id="L252">        throw new IllegalArgumentException(</span>
+            &quot;Document is already archived&quot;);
+    }
+    
+    // Perform archival
+<span class="fc" id="L257">    this.isArchived = true;</span>
+<span class="fc" id="L258">    this.archivedDate = LocalDateTime.now();</span>
+<span class="fc" id="L259">    this.archivedBy = employee.getEmployeeId();</span>
+<span class="fc" id="L260">    this.archiveReason = archiveReason;</span>
+    
+    // OCL post: record in archive history
+<span class="fc" id="L263">    ArchiveRecord record = new ArchiveRecord(</span>
+<span class="fc" id="L264">        archiveHistory.size() + 1,</span>
+        this.documentId,
+<span class="fc" id="L266">        employee.getEmployeeId(),</span>
+<span class="fc" id="L267">        employee.getFullName(),</span>
+        this.archivedDate,
+        ArchiveRecord.ArchiveAction.ARCHIVED,
+        archiveReason
+    );
+<span class="fc" id="L272">    this.archiveHistory.add(record);</span>
+    
+<span class="fc" id="L274">    System.out.println(&quot;✓ Document archived: &quot; + this.title +</span>
+<span class="fc" id="L275">                     &quot; by &quot; + employee.getFullName());</span>
+<span class="fc" id="L276">}</span>
+
+/**
+ * Restore archived document
+ * OCL Constraints:
+ * pre: employee logged in and is manager/admin
+ * pre: document is archived
+ * pre: at least 30 days have passed
+ * post: isArchived = false
+ * post: restoredDate = now()
+ */
+public void restoreFromArchive(Employee employee) 
+        throws IllegalArgumentException {
+    
+    // OCL pre-condition: employee validation
+<span class="pc bpc" id="L291" title="1 of 2 branches missed.">    if (employee == null) {</span>
+<span class="nc" id="L292">        throw new IllegalArgumentException(&quot;Employee cannot be null&quot;);</span>
+    }
+    
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">    if (!employee.isLoggedIn()) {</span>
+<span class="nc" id="L296">        throw new IllegalArgumentException(&quot;Employee must be logged in&quot;);</span>
+    }
+    
+    // OCL pre-condition: management permission
+<span class="fc bfc" id="L300" title="All 2 branches covered.">    if (!employee.getDepartment().equals(&quot;Management&quot;) &amp;&amp; </span>
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">        !employee.isAdmin()) {</span>
+<span class="fc" id="L302">        throw new IllegalArgumentException(</span>
+            &quot;Only Management can restore archived documents&quot;);
+    }
+    
+    // OCL pre-condition: must be archived
+<span class="fc bfc" id="L307" title="All 2 branches covered.">    if (!this.isArchived) {</span>
+<span class="fc" id="L308">        throw new IllegalArgumentException(</span>
+            &quot;Document is not archived&quot;);
+    }
+    
+    // OCL pre-condition: minimum archive period (30 days)
+<span class="fc" id="L313">    long daysSinceArchive = java.time.temporal.ChronoUnit.DAYS</span>
+<span class="fc" id="L314">        .between(this.archivedDate, LocalDateTime.now());</span>
+    
+<span class="pc bpc" id="L316" title="1 of 2 branches missed.">    if (daysSinceArchive &lt; 30) {</span>
+<span class="fc" id="L317">        throw new IllegalArgumentException(</span>
+<span class="fc" id="L318">            String.format(&quot;Document must remain archived for 30 days. &quot; +</span>
+<span class="fc" id="L319">                        &quot;Only %d days have passed&quot;, daysSinceArchive));</span>
+    }
+    
+    // Perform restoration
+<span class="nc" id="L323">    this.isArchived = false;</span>
+<span class="nc" id="L324">    this.restoredDate = LocalDateTime.now();</span>
+<span class="nc" id="L325">    this.restoredBy = employee.getEmployeeId();</span>
+    
+    // OCL post: record in archive history
+<span class="nc" id="L328">    ArchiveRecord record = new ArchiveRecord(</span>
+<span class="nc" id="L329">        archiveHistory.size() + 1,</span>
+        this.documentId,
+<span class="nc" id="L331">        employee.getEmployeeId(),</span>
+<span class="nc" id="L332">        employee.getFullName(),</span>
+        this.restoredDate,
+        ArchiveRecord.ArchiveAction.RESTORED,
+        &quot;Restored from archive&quot;
+    );
+<span class="nc" id="L337">    record.setDaysArchived((int) daysSinceArchive);</span>
+<span class="nc" id="L338">    this.archiveHistory.add(record);</span>
+    
+<span class="nc" id="L340">    System.out.println(&quot;✓ Document restored: &quot; + this.title +</span>
+<span class="nc" id="L341">                     &quot; by &quot; + employee.getFullName());</span>
+<span class="nc" id="L342">}</span>
+
+/**
+ * Validate archival invariants
+ * OCL: all invariants checked
+ */
+public void validateArchivalInvariants() throws IllegalArgumentException {
+    // OCL inv: if archived, must have date
+<span class="pc bpc" id="L350" title="2 of 4 branches missed.">    if (isArchived &amp;&amp; archivedDate == null) {</span>
+<span class="nc" id="L351">        throw new IllegalArgumentException(</span>
+            &quot;Archived document must have archive date&quot;);
+    }
+    
+    // OCL inv: if archived, must have employee ID
+<span class="pc bpc" id="L356" title="2 of 4 branches missed.">    if (isArchived &amp;&amp; archivedBy &lt;= 0) {</span>
+<span class="nc" id="L357">        throw new IllegalArgumentException(</span>
+            &quot;Archived document must have archiving employee&quot;);
+    }
+    
+    // OCL inv: if archived, must have reason
+<span class="pc bpc" id="L362" title="3 of 6 branches missed.">    if (isArchived &amp;&amp; (archiveReason == null || archiveReason.isEmpty())) {</span>
+<span class="nc" id="L363">        throw new IllegalArgumentException(</span>
+            &quot;Archived document must have archive reason&quot;);
+    }
+    
+    // OCL inv: archived date cannot be in future
+<span class="pc bpc" id="L368" title="2 of 4 branches missed.">    if (archivedDate != null &amp;&amp; archivedDate.isAfter(LocalDateTime.now())) {</span>
+<span class="nc" id="L369">        throw new IllegalArgumentException(</span>
+            &quot;Archive date cannot be in the future&quot;);
+    }
+<span class="fc" id="L372">}</span>
+
+/**
+ * Get archive history
+ */
+public List&lt;ArchiveRecord&gt; getArchiveHistory() {
+<span class="nc" id="L378">    return new ArrayList&lt;&gt;(archiveHistory);</span>
+}
+
+/**
+ * Get days since archive
+ */
+public long getDaysSinceArchive() {
+<span class="pc bpc" id="L385" title="2 of 4 branches missed.">    if (!isArchived || archivedDate == null) {</span>
+<span class="nc" id="L386">        return 0;</span>
+    }
+<span class="fc" id="L388">    return java.time.temporal.ChronoUnit.DAYS</span>
+<span class="fc" id="L389">        .between(archivedDate, LocalDateTime.now());</span>
+}
+
+/**
+ * Check if eligible for restoration
+ */
+public boolean isEligibleForRestoration() {
+<span class="pc bpc" id="L396" title="1 of 4 branches missed.">    return isArchived &amp;&amp; getDaysSinceArchive() &gt;= 30;</span>
+}
+
+// Add getters for archival fields
+<span class="fc" id="L400">public boolean isArchived() { return isArchived; }</span>
+<span class="fc" id="L401">public LocalDateTime getArchivedDate() { return archivedDate; }</span>
+<span class="fc" id="L402">public int getArchivedBy() { return archivedBy; }</span>
+<span class="nc" id="L403">public String getArchiveReason() { return archiveReason; }</span>
+<span class="nc" id="L404">public LocalDateTime getRestoredDate() { return restoredDate; }</span>
+<span class="nc" id="L405">public int getRestoredBy() { return restoredBy; }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

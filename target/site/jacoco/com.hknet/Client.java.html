@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Client.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hknet-system</a> &gt; <a href="index.source.html" class="el_package">com.hknet</a> &gt; <span class="el_source">Client.java</span></div><h1>Client.java</h1><pre class="source lang-java linenums">// File: src/main/java/com/hknet/Client.java
+// Domain class representing a client in the system
+
+package com.hknet;
+
+/**
+ * Client Class
+ * Represents an external HK client who can access the knowledge base
+ * 
+ * OCL Constraints:
+ * context Client::validate()
+ * inv: clientId &gt; 0
+ * inv: companyName.length() &gt; 0
+ * inv: contactEmail.length() &gt; 0
+ */
+public class Client {
+    private int clientId;
+    private String companyName;
+    private String contactEmail;
+    private String contactPerson;
+    private String accountManager;
+    private boolean isActive;
+    
+    /**
+     * Constructor for Client
+     * @param clientId Unique client identifier
+     * @param companyName Client company name
+     * @param contactEmail Contact email address
+     * @param contactPerson Contact person name
+     * @param accountManager HK account manager
+     */
+    public Client(int clientId, String companyName, String contactEmail,
+<span class="nc" id="L33">                  String contactPerson, String accountManager) {</span>
+<span class="nc" id="L34">        this.clientId = clientId;</span>
+<span class="nc" id="L35">        this.companyName = companyName;</span>
+<span class="nc" id="L36">        this.contactEmail = contactEmail;</span>
+<span class="nc" id="L37">        this.contactPerson = contactPerson;</span>
+<span class="nc" id="L38">        this.accountManager = accountManager;</span>
+<span class="nc" id="L39">        this.isActive = true;</span>
+<span class="nc" id="L40">    }</span>
+    
+    /**
+     * Validate client information
+     * OCL: invariants
+     * @throws IllegalArgumentException if validation fails
+     */
+    public void validate() throws IllegalArgumentException {
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (clientId &lt;= 0) {</span>
+<span class="nc" id="L49">            throw new IllegalArgumentException(&quot;Client ID must be positive&quot;);</span>
+        }
+<span class="nc bnc" id="L51" title="All 4 branches missed.">        if (companyName == null || companyName.trim().isEmpty()) {</span>
+<span class="nc" id="L52">            throw new IllegalArgumentException(&quot;Company name cannot be empty&quot;);</span>
+        }
+<span class="nc bnc" id="L54" title="All 4 branches missed.">        if (contactEmail == null || contactEmail.trim().isEmpty()) {</span>
+<span class="nc" id="L55">            throw new IllegalArgumentException(&quot;Contact email cannot be empty&quot;);</span>
+        }
+<span class="nc" id="L57">    }</span>
+    
+    // Getters and Setters
+    public int getClientId() {
+<span class="nc" id="L61">        return clientId;</span>
+    }
+    
+    public String getCompanyName() {
+<span class="nc" id="L65">        return companyName;</span>
+    }
+    
+    public String getContactEmail() {
+<span class="nc" id="L69">        return contactEmail;</span>
+    }
+    
+    public String getContactPerson() {
+<span class="nc" id="L73">        return contactPerson;</span>
+    }
+    
+    public String getAccountManager() {
+<span class="nc" id="L77">        return accountManager;</span>
+    }
+    
+    public boolean isActive() {
+<span class="nc" id="L81">        return isActive;</span>
+    }
+    
+    public void setActive(boolean active) {
+<span class="nc" id="L85">        isActive = active;</span>
+<span class="nc" id="L86">    }</span>
+    
+    @Override
+    public String toString() {
+<span class="nc" id="L90">        return &quot;Client{&quot; +</span>
+                &quot;id=&quot; + clientId +
+                &quot;, company='&quot; + companyName + '\'' +
+                &quot;, contact='&quot; + contactPerson + '\'' +
+                &quot;, manager='&quot; + accountManager + '\'' +
+                &quot;, active=&quot; + isActive +
+                '}';
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ArchiveRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hknet-system</a> &gt; <a href="index.source.html" class="el_package">com.hknet</a> &gt; <span class="el_source">ArchiveRecord.java</span></div><h1>ArchiveRecord.java</h1><pre class="source lang-java linenums">package com.hknet;
+
+import java.time.LocalDateTime;
+
+/**
+ * Represents an archive action record for audit trail
+ */
+public class ArchiveRecord {
+    
+    private int recordId;
+    private int documentId;
+    private int employeeId;
+    private String employeeName;
+    private LocalDateTime actionDate;
+    private String actionType; // ARCHIVED or RESTORED
+    private String reason;
+    private int daysArchived;
+    
+<span class="fc" id="L19">    public enum ArchiveAction {</span>
+<span class="fc" id="L20">        ARCHIVED,</span>
+<span class="fc" id="L21">        RESTORED</span>
+    }
+    
+    public ArchiveRecord(int recordId, int documentId, int employeeId,
+                        String employeeName, LocalDateTime actionDate,
+<span class="fc" id="L26">                        ArchiveAction actionType, String reason) {</span>
+<span class="fc" id="L27">        this.recordId = recordId;</span>
+<span class="fc" id="L28">        this.documentId = documentId;</span>
+<span class="fc" id="L29">        this.employeeId = employeeId;</span>
+<span class="fc" id="L30">        this.employeeName = employeeName;</span>
+<span class="fc" id="L31">        this.actionDate = actionDate;</span>
+<span class="fc" id="L32">        this.actionType = actionType.name();</span>
+<span class="fc" id="L33">        this.reason = reason;</span>
+<span class="fc" id="L34">        this.daysArchived = 0;</span>
+<span class="fc" id="L35">    }</span>
+    
+    // Getters
+<span class="nc" id="L38">    public int getRecordId() { return recordId; }</span>
+<span class="nc" id="L39">    public int getDocumentId() { return documentId; }</span>
+<span class="nc" id="L40">    public int getEmployeeId() { return employeeId; }</span>
+<span class="nc" id="L41">    public String getEmployeeName() { return employeeName; }</span>
+<span class="nc" id="L42">    public LocalDateTime getActionDate() { return actionDate; }</span>
+<span class="nc" id="L43">    public String getActionType() { return actionType; }</span>
+<span class="nc" id="L44">    public String getReason() { return reason; }</span>
+<span class="nc" id="L45">    public int getDaysArchived() { return daysArchived; }</span>
+    
+    public void setDaysArchived(int days) {
+<span class="nc" id="L48">        this.daysArchived = days;</span>
+<span class="nc" id="L49">    }</span>
+    
+    @Override
+    public String toString() {
+<span class="nc" id="L53">        return String.format(&quot;ArchiveRecord{id=%d, doc=%d, action=%s, by=%s, date=%s}&quot;,</span>
+<span class="nc" id="L54">                           recordId, documentId, actionType, employeeName, actionDate);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

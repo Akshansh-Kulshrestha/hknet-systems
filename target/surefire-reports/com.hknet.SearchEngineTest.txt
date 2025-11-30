@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.hknet.SearchEngineTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in com.hknet.SearchEngineTest

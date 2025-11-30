@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DocumentEmailService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hknet-system</a> &gt; <a href="index.source.html" class="el_package">com.hknet</a> &gt; <span class="el_source">DocumentEmailService.java</span></div><h1>DocumentEmailService.java</h1><pre class="source lang-java linenums">package com.hknet;
+
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="fc" id="L6">public class DocumentEmailService {</span>
+
+<span class="fc" id="L8">    private List&lt;EmailMetaData&gt; emailAuditLog = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L9">    private int emailIdCounter = 1000;</span>
+
+    public EmailMetaData emailDocument(Document document,
+                                       Employee employee,
+                                       String recipient) {
+
+<span class="fc" id="L15">        EmailMetaData.validateEmailFormat(recipient);</span>
+
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        if (employee == null) {</span>
+<span class="nc" id="L18">            throw new IllegalArgumentException(&quot;Employee cannot be null&quot;);</span>
+        }
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (!employee.isLoggedIn()) {</span>
+<span class="fc" id="L21">            throw new IllegalArgumentException(&quot;Employee must be logged in&quot;);</span>
+        }
+
+        // Check access using your OCL 6 logic
+<span class="fc" id="L25">        document.canEmployeeAccess(employee);</span>
+
+<span class="fc" id="L27">        EmailMetaData emailData = new EmailMetaData(</span>
+                emailIdCounter++,
+<span class="fc" id="L29">                employee.getEmail(),</span>
+                recipient,
+<span class="fc" id="L31">                &quot;Document: &quot; + document.getTitle(),</span>
+<span class="fc" id="L32">                document.getDocumentId(),</span>
+<span class="fc" id="L33">                employee.getEmployeeId()</span>
+        );
+
+<span class="fc" id="L36">        emailData.validate();</span>
+<span class="fc" id="L37">        emailData.markAsSent();</span>
+<span class="fc" id="L38">        emailAuditLog.add(emailData);</span>
+
+<span class="fc" id="L40">        return emailData;</span>
+    }
+
+    public List&lt;EmailMetaData&gt; getAuditLog() {
+<span class="fc" id="L44">        return new ArrayList&lt;&gt;(emailAuditLog);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

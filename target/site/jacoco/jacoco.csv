@@ -1,0 +1,16 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+hknet-system,com.hknet,DocumentEmailService,5,65,1,3,1,18,1,4,0,3
+hknet-system,com.hknet,ArchiveRecord.ArchiveAction,0,24,0,0,0,3,0,1,0,1
+hknet-system,com.hknet,Document.AccessLevel,0,44,0,0,0,5,0,1,0,1
+hknet-system,com.hknet,Employee,27,156,5,17,4,48,7,21,2,15
+hknet-system,com.hknet,HkNetSystem,60,108,8,8,15,31,8,14,2,12
+hknet-system,com.hknet,EmailMetaData.EmailStatus,0,44,0,0,0,5,0,1,0,1
+hknet-system,com.hknet,SearchEngine,18,120,4,14,5,28,5,11,1,6
+hknet-system,com.hknet,Document,268,305,51,47,68,79,55,24,14,15
+hknet-system,com.hknet,Client,90,0,10,0,24,0,15,0,10,0
+hknet-system,com.hknet,KnowledgeBase,23,163,6,16,6,37,8,16,3,10
+hknet-system,com.hknet,ArchiveRecord,60,28,0,0,12,10,10,1,10,1
+hknet-system,com.hknet,Main,262,0,6,0,68,0,5,0,2,0
+hknet-system,com.hknet,NotificationService,45,59,3,1,11,18,6,5,4,5
+hknet-system,com.hknet,ArchiveService,82,60,2,0,22,18,4,4,3,4
+hknet-system,com.hknet,EmailMetaData,355,75,55,8,68,24,58,6,26,5

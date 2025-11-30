@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>KnowledgeBase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hknet-system</a> &gt; <a href="index.source.html" class="el_package">com.hknet</a> &gt; <span class="el_source">KnowledgeBase.java</span></div><h1>KnowledgeBase.java</h1><pre class="source lang-java linenums">// File: src/main/java/com/hknet/KnowledgeBase.java
+// Core class implementing Subject interface for Observer pattern
+
+package com.hknet;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * KnowledgeBase Class
+ * Implements Subject interface to manage documents and notify observers
+ * Represents the central repository of project documents in hk.net
+ * 
+ * OCL Constraints:
+ * context KnowledgeBase
+ * inv: documents-&gt;size() &gt;= 0
+ * inv: observers-&gt;size() &gt;= 0
+ * inv: documents-&gt;isUnique(id)
+ * 
+ * context KnowledgeBase::addDocument()
+ * pre: document != null
+ * pre: document.validate() succeeds
+ * post: documents-&gt;includes(document)
+ * post: observers are notified
+ */
+public class KnowledgeBase implements Subject {
+    private List&lt;Document&gt; documents;
+    private List&lt;Observer&gt; observers;
+    private int totalDocuments;
+    
+    /**
+     * Constructor for KnowledgeBase
+     */
+<span class="fc" id="L34">    public KnowledgeBase() {</span>
+<span class="fc" id="L35">        this.documents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L36">        this.observers = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L37">        this.totalDocuments = 0;</span>
+<span class="fc" id="L38">    }</span>
+    
+    /**
+     * Add a document to the knowledge base
+     * OCL: pre and post conditions
+     * @param document Document to add
+     * @throws IllegalArgumentException if document is invalid
+     */
+    public void addDocument(Document document) throws IllegalArgumentException {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (document == null) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;Document cannot be null&quot;);</span>
+        }
+        
+        // Validate document (OCL constraint)
+<span class="fc" id="L52">        document.validate();</span>
+        
+        // Check if document already exists
+<span class="fc bfc" id="L55" title="All 4 branches covered.">        if (documents.stream().anyMatch(d -&gt; d.getDocumentId() == document.getDocumentId())) {</span>
+<span class="fc" id="L56">            throw new IllegalArgumentException(&quot;Document with ID &quot; + document.getDocumentId() + &quot; already exists&quot;);</span>
+        }
+        
+<span class="fc" id="L59">        documents.add(document);</span>
+<span class="fc" id="L60">        totalDocuments++;</span>
+<span class="fc" id="L61">        System.out.println(&quot;Document added: &quot; + document.getTitle());</span>
+        
+        // Notify all observers (OCL post-condition)
+<span class="fc" id="L64">        notifyObservers();</span>
+<span class="fc" id="L65">    }</span>
+    
+    /**
+     * Get all documents in knowledge base
+     * @return List of all documents
+     */
+    public List&lt;Document&gt; getAllDocuments() {
+<span class="fc" id="L72">        return new ArrayList&lt;&gt;(documents);</span>
+    }
+    
+    /**
+     * Get documents by project name
+     * @param projectName Project name to search
+     * @return List of documents for the project
+     */
+    public List&lt;Document&gt; getDocumentsByProject(String projectName) {
+<span class="fc" id="L81">        List&lt;Document&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (Document doc : documents) {</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (doc.getProjectName() != null &amp;&amp; </span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                doc.getProjectName().equalsIgnoreCase(projectName)) {</span>
+<span class="fc" id="L85">                result.add(doc);</span>
+            }
+<span class="fc" id="L87">        }</span>
+<span class="fc" id="L88">        return result;</span>
+    }
+    
+    /**
+     * Get total number of documents
+     * @return Number of documents
+     */
+    public int getTotalDocuments() {
+<span class="fc" id="L96">        return totalDocuments;</span>
+    }
+    
+    /**
+     * Remove document by ID
+     * @param documentId Document ID to remove
+     * @return true if removed, false if not found
+     */
+    public boolean removeDocument(int documentId) {
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        boolean removed = documents.removeIf(d -&gt; d.getDocumentId() == documentId);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (removed) {</span>
+<span class="fc" id="L107">            totalDocuments--;</span>
+<span class="fc" id="L108">            notifyObservers();</span>
+        }
+<span class="fc" id="L110">        return removed;</span>
+    }
+    
+    /**
+     * Observer Pattern Implementation
+     */
+    @Override
+    public void attach(Observer observer) {
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (!observers.contains(observer)) {</span>
+<span class="fc" id="L119">            observers.add(observer);</span>
+<span class="fc" id="L120">            System.out.println(&quot;Observer attached: &quot; + observer.getObserverName());</span>
+        }
+<span class="fc" id="L122">    }</span>
+    
+    @Override
+    public void detach(Observer observer) {
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (observers.remove(observer)) {</span>
+<span class="nc" id="L127">            System.out.println(&quot;Observer detached: &quot; + observer.getObserverName());</span>
+        }
+<span class="nc" id="L129">    }</span>
+    
+    @Override
+    public void notifyObservers() {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (Observer observer : observers) {</span>
+<span class="fc" id="L134">            observer.update(this);</span>
+<span class="fc" id="L135">        }</span>
+<span class="fc" id="L136">    }</span>
+    
+    @Override
+    public int getObserverCount() {
+<span class="nc" id="L140">        return observers.size();</span>
+    }
+    
+    @Override
+    public String toString() {
+<span class="nc" id="L145">        return &quot;KnowledgeBase{&quot; +</span>
+                &quot;totalDocuments=&quot; + totalDocuments +
+<span class="nc" id="L147">                &quot;, attachedObservers=&quot; + observers.size() +</span>
+                '}';
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>
